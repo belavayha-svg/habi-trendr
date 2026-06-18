@@ -1,0 +1,21 @@
+Options -MultiViews
+RewriteEngine On
+RewriteBase /
+
+# Deny access to sensitive files
+<FilesMatch "\.(env|sql|log|json|md|lock|gitignore)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to app/ config/ routes/ storage/ except uploads
+RewriteCond %{REQUEST_URI} !^/storage/uploads/
+RewriteRule ^(app|config|routes|storage)/ - [F,L]
+
+# Allow webhook.php directly
+RewriteRule ^webhook\.php$ - [L]
+
+# Route everything else through index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
